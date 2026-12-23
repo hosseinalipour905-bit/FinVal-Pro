@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>FinVal Pro | ارزش‌گذاری سهام</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#17283b;--muted:#65758a;--line:#dce4ed;--blue:#174d78;--teal:#087f72;--red:#b54747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.65}
+header{background:linear-gradient(130deg,#10243a,#174d78);color:#fff;padding:22px 16px 26px}
+.wrap{max-width:980px;margin:auto;padding:0 14px}h1{font-size:23px;margin:0}header p{margin:4px 0 0;color:#d9e7f2;font-size:13px}
+main{padding:16px 0 40px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:14px}.tab{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 15px;white-space:nowrap;font-weight:bold}.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 14px #18324b08}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 10px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+button{cursor:pointer;font:inherit}.primary{background:var(--blue);color:#fff;border:0;border-radius:11px;padding:11px 16px;font-weight:bold}.secondary{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 14px;color:var(--ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.result{background:#eef6f7;border:1px solid #d4e9e7;border-radius:13px;padding:14px;margin-top:14px}
+.big{font-size:25px;font-weight:bold;color:var(--teal);direction:ltr;text-align:right}.muted{color:var(--muted);font-size:12px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}.stat{background:#f7f9fc;border-radius:10px;padding:10px}.stat b{display:block;direction:ltr;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--muted)}
+canvas{width:100%;height:230px;border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#fff}
+.notice{font-size:12px;color:var(--muted);background:#f7f9fc;padding:11px;border-radius:10px;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:420px){h1{font-size:20px}.panel{padding:13px}.grid{gap:9px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>FinVal Pro</h1><p>مینی‌اپ تحلیل بنیادی و ارزش‌گذاری سهام</p></div></header>
+<main class="wrap">
+<div class="tabs">
+<button class="tab active" data-tab="dcf">DCF</button><button class="tab" data-tab="relative">P/E و مضارب</button><button class="tab" data-tab="ddm">DDM</button><button class="tab" data-tab="wacc">CAPM و WACC</button><button class="tab" data-tab="sensitivity">حساسیت DCF</button>
+</div>
+<section id="dcf" class="panel">
+<h2>ارزش‌گذاری جریان نقد آزاد (DCF)</h2>
+<div class="grid">
+<div><label>FCFF سال پایه (میلیون/میلیارد واحد پول)</label><input id="fcff" type="number" value="1000"></div>
+<div><label>رشد سالانه ۵ سال اول (%)</label><input id="growth" type="number" value="20"></div>
+<div><label>WACC (%)</label><input id="wacc" type="number" value="30"></div>
+<div><label>رشد پایدار (g) (%)</label><input id="terminal" type="number" value="15"></div>
+<div><label>بدهی خالص (همان واحد FCFF)</label><input id="debt" type="number" value="2000"></div>
+<div><label>تعداد سهام (میلیون/میلیارد سهم)</label><input id="shares" type="number" value="100"></div>
+<div><label>قیمت بازار هر سهم</label><input id="market" type="number" value="5000"></div>
+<div><label>حاشیه امنیت (%)</label><input id="mos" type="number" value="25"></div>
+</div>
+<div class="actions"><button class="primary" onclick="calcDCF()">محاسبه ارزش ذاتی</button><button class="secondary" onclick="resetDCF()">بازنشانی</button></div>
+<div id="dcfResult" class="result"><div class="muted">نتیجه محاسبه در این قسمت نمایش داده می‌شود.</div></div>
+<div class="notice">در این مدل، FCFF باید جریان نقد آزاد عملیاتی در دسترس تمام تأمین‌کنندگان سرمایه باشد. واحد FCFF، بدهی خالص و تعداد سهام باید با هم سازگار انتخاب شوند.</div>
+</section>
+<section id="relative" class="panel" hidden>
+<h2>ارزش‌گذاری نسبی</h2><div class="grid">
+<div><label>EPS (سود هر سهم)</label><input id="eps" type="number" value="500"></div>
+<div><label>P/E هدف</label><input id="pe" type="number" value="8"></div>
+<div><label>EBITDA کل</label><input id="ebitda" type="number" value="10000"></div>
+<div><label>EV/EBITDA هدف</label><input id="evmultiple" type="number" value="5"></div>
+<div><label>بدهی خالص</label><input id="netdebt" type="number" value="2000"></div>
+<div><label>تعداد سهام</label><input id="relshares" type="number" value="100"></div>
+<div><label>ارزش دفتری هر سهم</label><input id="bvps" type="number" value="3000"></div>
+<div><label>P/B هدف</label><input id="pb" type="number" value="1.5"></div>
+</div><div class="actions"><button class="primary" onclick="calcRelative()">محاسبه</button></div><div id="relResult" class="result"></div>
+</section>
+<section id="ddm" class="panel" hidden>
+<h2>مدل رشد پایدار گوردون (DDM)</h2><div class="grid">
+<div><label>سود نقدی مورد انتظار سال آینده (D1)</label><input id="d1" type="number" value="100"></div>
+<div><label>هزینه حقوق صاحبان سهام Ke (%)</label><input id="ke" type="number" value="35"></div>
+<div><label>رشد پایدار سود تقسیمی g (%)</label><input id="ddmg" type="number" value="20"></div>
+</div><div class="actions"><button class="primary" onclick="calcDDM()">محاسبه ارزش ذاتی</button></div><div id="ddmResult" class="result"></div>
+</section>
+<section id="wacc" class="panel" hidden>
+<h2>CAPM و محاسبه WACC</h2><div class="grid">
+<div><label>نرخ بدون ریسک Rf (%)</label><input id="rf" type="number" value="25"></div>
+<div><label>بتا</label><input id="beta" type="number" value="1.1" step=".01"></div>
+<div><label>بازده مورد انتظار بازار Rm (%)</label><input id="rm" type="number" value="35"></div>
+<div><label>هزینه بدهی قبل از مالیات Kd (%)</label><input id="kd" type="number" value="28"></div>
+<div><label>نرخ مالیات (%)</label><input id="tax" type="number" value="20"></div>
+<div><label>وزن حقوق صاحبان سهام E/V (%)</label><input id="equityWeight" type="number" value="70"></div>
+</div><div class="actions"><button class="primary" onclick="calcWACC()">محاسبه CAPM و WACC</button><button class="secondary" onclick="useWACC()">انتقال WACC به مدل DCF</button></div><div id="waccResult" class="result"></div>
+</section>
+<section id="sensitivity" class="panel" hidden>
+<h2>تحلیل حساسیت ارزش ذاتی به WACC و رشد پایدار</h2><div class="grid">
+<div><label>FCFF پایه</label><input id="sfcff" type="number" value="1000"></div>
+<div><label>رشد ۵ ساله (%)</label><input id="sgrowth" type="number" value="20"></div>
+<div><label>بدهی خالص</label><input id="sdebt" type="number" value="2000"></div>
+<div><label>تعداد سهام</label><input id="sshares" type="number" value="100"></div>
+<div><label>WACC مرکزی (%)</label><input id="swacc" type="number" value="30"></div>
+<div><label>رشد پایدار مرکزی (%)</label><input id="sterminal" type="number" value="15"></div>
+</div><div class="actions"><button class="primary" onclick="calcSensitivity()">ساخت جدول حساسیت</button></div><div id="sensResult"></div><div class="notice">مقادیر جدول، ارزش ذاتی هر سهم را در سناریوهای مختلف WACC و رشد پایدار نشان می‌دهند.</div>
+</section>
+<footer>FinVal Pro · ابزار تحلیلی آموزشی · خروجی‌ها به کیفیت مفروضات وابسته‌اند.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),v=id=>Number($(id).value)||0,fmt=x=>Number.isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==b.dataset.tab)}));
+function dcf(f,g,w,t,debt,shares){g/=100;w/=100;t/=100;if(shares<=0||w<=t||w<=0)return null;let pv=0,last=0;for(let i=1;i<=5;i++){last=f*Math.pow(1+g,i);pv+=last/Math.pow(1+w,i)}let tv=last*(1+t)/(w-t),pvtv=tv/Math.pow(1+w,5),ev=pv+pvtv,eq=ev-debt;return {pv,pvtv,ev,eq,price:eq/shares}}
+function calcDCF(){let r=dcf(v('fcff'),v('growth'),v('wacc'),v('terminal'),v('debt'),v('shares'));if(!r){$('dcfResult').innerHTML='ورودی نامعتبر: WACC باید مثبت و بزرگ‌تر از رشد پایدار باشد و تعداد سهام مثبت باشد.';return}let safe=r.price*(1-v('mos')/100),up=v('market')>0?(r.price/v('market')-1)*100:null;$('dcfResult').innerHTML=`<div class="muted">ارزش ذاتی برآوردی هر سهم</div><div class="big">${fmt(r.price)}</div><div class="stats"><div class="stat"><span class="muted">ارزش فعلی FCFF</span><b>${fmt(r.pv)}</b></div><div class="stat"><span class="muted">ارزش فعلی پایانی</span><b>${fmt(r.pvtv)}</b></div><div class="stat"><span class="muted">ارزش بنگاه EV</span><b>${fmt(r.ev)}</b></div><div class="stat"><span class="muted">ارزش حقوق صاحبان سهام</span><b>${fmt(r.eq)}</b></div><div class="stat"><span class="muted">قیمت با حاشیه امنیت</span><b>${fmt(safe)}</b></div><div class="stat"><span class="muted">فاصله ارزش ذاتی از بازار</span><b>${up===null?'—':fmt(up)+'%'}</b></div></div>`}
+function resetDCF(){[['fcff',1000],['growth',20],['wacc',30],['terminal',15],['debt',2000],['shares',100],['market',5000],['mos',25]].forEach(a=>$(a[0]).value=a[1]);calcDCF()}
+function calcRelative(){let pe=v('eps')*v('pe'),evps=(v('ebitda')*v('evmultiple')-v('netdebt'))/v('relshares'),pb=v('bvps')*v('pb');$('relResult').innerHTML=`<div class="stats"><div class="stat"><span class="muted">ارزش هر سهم با P/E</span><b>${fmt(pe)}</b></div><div class="stat"><span class="muted">ارزش هر سهم با EV/EBITDA</span><b>${fmt(evps)}</b></div><div class="stat"><span class="muted">ارزش هر سهم با P/B</span><b>${fmt(pb)}</b></div></div>`}
+function calcDDM(){let k=v('ke')/100,g=v('ddmg')/100;if(k<=g){$('ddmResult').innerHTML='Ke باید بزرگ‌تر از g باشد.';return}$('ddmResult').innerHTML=`<div class="muted">ارزش ذاتی هر سهم</div><div class="big">${fmt(v('d1')/(k-g))}</div><div class="muted">D1 ÷ (Ke − g)</div>`}
+function calcWACC(){let ke=(v('rf')+v('beta')*(v('rm')-v('rf'))),we=v('equityWeight')/100,wd=1-we,wacc=we*ke+wd*v('kd')*(1-v('tax')/100);$('waccResult').innerHTML=`<div class="stats"><div class="stat"><span class="muted">هزینه حقوق صاحبان سهام CAPM</span><b>${fmt(ke)}%</b></div><div class="stat"><span class="muted">وزن بدهی</span><b>${fmt(wd*100)}%</b></div><div class="stat"><span class="muted">WACC</span><b>${fmt(wacc)}%</b></div></div>`;window.lastWACC=wacc}
+function useWACC(){if(window.lastWACC===undefined)calcWACC();$('wacc').value=window.lastWACC;document.querySelector('[data-tab="dcf"]').click();calcDCF()}
+function calcSensitivity(){let rows=[-5,0,5],cols=[-5,0,5],html='<table><thead><tr><th>WACC \\ g</th>';cols.forEach(c=>html+=`<th>${v('sterminal')+c}%</th>`);html+='</tr></thead><tbody>';rows.forEach(dr=>{html+=`<tr><th>${v('swacc')+dr}%</th>`;cols.forEach(dc=>{let r=dcf(v('sfcff'),v('sgrowth'),v('swacc')+dr,v('sterminal')+dc,v('sdebt'),v('sshares'));html+=`<td>${r?fmt(r.price):'—'}</td>`});html+='</tr>'});html+='</tbody></table>';$('sensResult').innerHTML=html}
+calcDCF();calcRelative();calcDDM();calcWACC();calcSensitivity();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
